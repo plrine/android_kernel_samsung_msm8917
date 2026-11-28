@@ -595,7 +595,14 @@ dtb-$(CONFIG_ARCH_MSM8917) += msm8917-pmi8950-mtp.dtb \
 	apq8017-pmi8937-cdp-wcd-rome.dtb \
 	msm8917-pmi8940-mtp.dtb \
 	msm8917-pmi8940-cdp.dtb \
-	msm8917-pmi8940-rcm.dtb
+	msm8917-pmi8940-rcm.dtb \
+	msm8917-sec-j6primelte-swa-open-r00.dtb \
+	msm8917-sec-j6primelte-swa-open-r01.dtb \
+	msm8917-sec-j6primelte-swa-open-r02.dtb \
+	msm8917-sec-j6primelte-swa-open-r03.dtb \
+	msm8917-sec-j6primelte-swa-open-r04.dtb \
+	msm8917-sec-j6primelte-swa-open-r05.dtb \
+	msm8917-sec-j6primelte-swa-open-r06.dtb
 
 dtb-$(CONFIG_ARCH_QM215) += qm215-qrd.dtb \
 	qcm2150-qrd.dtb

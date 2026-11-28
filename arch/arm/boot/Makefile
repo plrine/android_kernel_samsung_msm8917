@@ -36,7 +36,7 @@ ifneq ($(DTB_NAMES),)
 DTB_LIST := $(addsuffix .dtb,$(DTB_NAMES))
 DTB_OBJS := $(addprefix $(obj)/dts/,$(DTB_LIST))
 else
-DTB_OBJS := $(shell find $(obj)/dts/ -name \*.dtb)
+DTB_OBJS := $(shell find $(obj)/dts/ -name "msm8917-sec-j6primelte-*.dtb")
 endif
 
 ifeq ($(CONFIG_XIP_KERNEL),y)
