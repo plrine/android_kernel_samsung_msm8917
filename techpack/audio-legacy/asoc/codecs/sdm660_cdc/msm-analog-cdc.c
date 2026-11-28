@@ -4164,6 +4164,9 @@ int msm_anlg_cdc_hs_detect(struct snd_soc_codec *codec,
 	struct sdm660_cdc_priv *sdm660_cdc_priv =
 		snd_soc_codec_get_drvdata(codec);
 
+	if (!sdm660_cdc_priv->mbhc.codec)
+		return 0;
+
 	return wcd_mbhc_start(&sdm660_cdc_priv->mbhc, mbhc_cfg);
 }
 EXPORT_SYMBOL(msm_anlg_cdc_hs_detect);
@@ -4172,6 +4175,9 @@ void msm_anlg_cdc_hs_detect_exit(struct snd_soc_codec *codec)
 {
 	struct sdm660_cdc_priv *sdm660_cdc_priv =
 		snd_soc_codec_get_drvdata(codec);
+
+	if (!sdm660_cdc_priv->mbhc.codec)
+		return;
 
 	wcd_mbhc_stop(&sdm660_cdc_priv->mbhc);
 }
