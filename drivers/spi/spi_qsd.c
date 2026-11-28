@@ -1854,6 +1854,11 @@ static int msm_spi_setup(struct spi_device *spi)
 	u32              spi_config;
 	u32              mask;
 
+#ifdef CONFIG_SENSORS_FINGERPRINT
+	if (spi->master->bus_num == CONFIG_SENSORS_FP_SPI_NUMBER)
+		return 0;
+#endif
+
 	if (spi->bits_per_word < 4 || spi->bits_per_word > 32) {
 		dev_err(&spi->dev, "%s: invalid bits_per_word %d\n",
 			__func__, spi->bits_per_word);
@@ -2720,6 +2725,10 @@ static int msm_spi_pm_suspend_runtime(struct device *device)
 	dev_dbg(device, "pm_runtime: suspending...\n");
 	if (!master)
 		goto suspend_exit;
+#ifdef CONFIG_SENSORS_FINGERPRINT
+	if (master->bus_num == CONFIG_SENSORS_FP_SPI_NUMBER)
+		return 0;
+#endif
 	dd = spi_master_get_devdata(master);
 	if (!dd)
 		goto suspend_exit;
@@ -2766,6 +2775,10 @@ static int msm_spi_pm_resume_runtime(struct device *device)
 	dev_dbg(device, "pm_runtime: resuming...\n");
 	if (!master)
 		goto resume_exit;
+#ifdef CONFIG_SENSORS_FINGERPRINT
+	if (master->bus_num == CONFIG_SENSORS_FP_SPI_NUMBER)
+		return 0;
+#endif
 	dd = spi_master_get_devdata(master);
 	if (!dd)
 		goto resume_exit;

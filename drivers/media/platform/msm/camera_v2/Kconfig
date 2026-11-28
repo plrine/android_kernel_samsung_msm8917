@@ -268,3 +268,44 @@ config MSM_SEC_CCI_DEBUG
 	---help---
 	  Enables simulation of secure camera for Secure CCI Realy
 	  debugging.
+
+config MSM_FRONT_EEPROM
+	bool "Qualcomm MSM Camera ROM Interface for Calibration support"
+	depends on MSMB_CAMERA
+
+config CAMERA_SYSFS_V2
+	bool "CAMERA SYS"
+	depends on MSMB_CAMERA
+
+config SAMSUNG_MULTI_CAMERA
+	tristate "Multi camera support"
+	depends on MSMB_CAMERA
+	default n
+
+config GET_REAR_MODULE_ID
+	tristate "Rear Camera Module ID from 0xAE"
+	depends on MSMB_CAMERA
+
+config GET_FRONT_MODULE_ID
+	tristate "Front Camera Module ID from 0x56"
+	depends on MSMB_CAMERA
+
+config GET_FRONT_MODULE_ID_OTP
+	tristate "Front Camera Module ID from OTP"
+	depends on MSMB_CAMERA
+
+config GET_REAR_SENSOR_ID
+	tristate "Rear Sensor ID from 0xB8"
+	depends on MSMB_CAMERA
+
+config GET_FRONT_SENSOR_ID
+	tristate "Front Sensor ID from 0x60"
+	depends on MSMB_CAMERA
+
+config CAMERA_DUAL_REAR
+	tristate "Rear Multi camera support"
+	depends on MSMB_CAMERA
+
+config CAMERA_DUAL_FRONT
+	tristate "Front Multi camera support"
+	depends on MSMB_CAMERA

@@ -138,6 +138,24 @@ static long media_device_enum_entities(struct media_device *mdev, void *arg)
 			entd->type = MEDIA_ENT_T_DEVNODE_UNKNOWN;
 	}
 
+	if (!strcmp(mdev->model, "msm_config") ||
+	    !strcmp(mdev->model, "msm_camera")) {
+		if (ent->function == MEDIA_ENT_F_IO_V4L) {
+			entd->type = MEDIA_ENT_T_DEVNODE_V4L;
+			entd->group_id = 2;
+		} else if (ent->function >= (MEDIA_ENT_F_OLD_BASE + 0xF00) &&
+			   ent->function <= (MEDIA_ENT_F_OLD_BASE + 0xF15)) {
+			u32 off = ent->function - (MEDIA_ENT_F_OLD_BASE + 0xF00);
+
+			if (off == 1)
+				off = 13;
+			else if (off == 13)
+				off = 1;
+			entd->type = MEDIA_ENT_T_V4L2_SUBDEV;
+			entd->group_id = off;
+		}
+	}
+
 	memcpy(&entd->raw, &ent->info, sizeof(ent->info));
 
 	return 0;

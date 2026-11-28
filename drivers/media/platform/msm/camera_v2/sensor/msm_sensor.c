@@ -107,7 +107,6 @@ int32_t msm_sensor_free_sensor_data(struct msm_sensor_ctrl_t *s_ctrl)
 		return 0;
 	kfree(s_ctrl->sensordata->slave_info);
 	slave_info = s_ctrl->sensordata->cam_slave_info;
-	kfree(slave_info->sensor_id_info.setting.reg_setting);
 	kfree(s_ctrl->sensordata->cam_slave_info);
 	kfree(s_ctrl->sensordata->actuator_info);
 	kfree(s_ctrl->sensordata->power_info.gpio_conf->gpio_num_info);
@@ -596,6 +595,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
 		break;
 	}
 
+#if 0
 	case CFG_SET_STEREO_CFG: {
 		struct msm_sensor_ctrl_t *p_ctrl = NULL;
 		s_ctrl->peer_sensor_ctrl = NULL;
@@ -692,6 +692,7 @@ static int msm_sensor_config32(struct msm_sensor_ctrl_t *s_ctrl,
 		kfree(reg_setting);
 		break;
 	}
+#endif
 
 	case CFG_SLAVE_READ_I2C: {
 		struct msm_camera_i2c_read_config read_config;
@@ -1239,6 +1240,7 @@ int msm_sensor_config(struct msm_sensor_ctrl_t *s_ctrl, void *argp)
 		break;
 	}
 
+#if 0
 	case CFG_SET_STEREO_CFG: {
 		struct msm_sensor_ctrl_t *p_ctrl = NULL;
 		s_ctrl->peer_sensor_ctrl = NULL;
@@ -1326,6 +1328,7 @@ int msm_sensor_config(struct msm_sensor_ctrl_t *s_ctrl, void *argp)
 		kfree(reg_setting);
 		break;
 	}
+#endif
 	case CFG_SLAVE_READ_I2C: {
 		struct msm_camera_i2c_read_config read_config;
 		struct msm_camera_i2c_read_config *read_config_ptr = NULL;

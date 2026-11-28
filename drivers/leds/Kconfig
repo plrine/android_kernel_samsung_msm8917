@@ -742,6 +742,17 @@ config LEDS_QPNP_VIBRATOR
 	  manually or by the DTEST lines.It uses the android timed-output
 	  framework.
 
+config LEDS_S2MU005
+	tristate "S2MU005 flash LED driver"
+	depends on LEDS_CLASS && MFD_S2MU005
+	help
+	  This option enables support for the LEDs on the S2MU005.
+
+config LEDS_KTD2692
+	tristate "KTD2692 flash LED driver"
+	depends on LEDS_CLASS
+	default n
+
 comment "LED Triggers"
 source "drivers/leds/trigger/Kconfig"
 

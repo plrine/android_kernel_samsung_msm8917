@@ -1745,10 +1745,9 @@ static int msm_ispif_init(struct ispif_device *ispif,
 	}
 
 	if (ispif->ispif_state == ISPIF_POWER_UP) {
-		pr_err("%s: ispif already initted state = %d\n", __func__,
+		pr_warn("%s: ispif already initted state = %d\n", __func__,
 			ispif->ispif_state);
-		rc = -EPERM;
-		return rc;
+		return 0;
 	}
 
 	/* can we set to zero? */

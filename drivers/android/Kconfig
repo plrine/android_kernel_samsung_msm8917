@@ -20,6 +20,13 @@ config ANDROID_BINDER_IPC
 	  Android process, using Binder to identify, invoke and pass arguments
 	  between said processes.
 
+config ANDROID_BINDER_IPC_32BIT
+	bool "Use 32-bit Binder IPC protocol"
+	depends on ANDROID_BINDER_IPC && !64BIT
+	default n
+	---help---
+	  Enable 32-bit Binder IPC protocol (version 7) for 32-bit userspace.
+
 config ANDROID_BINDERFS
 	bool "Android Binderfs filesystem"
 	depends on ANDROID_BINDER_IPC

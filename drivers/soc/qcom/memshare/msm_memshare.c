@@ -570,6 +570,8 @@ static int handle_alloc_generic_req(void *req_h, void *req, void *conn_h)
 	}
 
 	for (i = 0; i < MAX_CLIENTS; i++) {
+		if (!memsh_child[i])
+			continue;
 		if (memsh_child[i]->client_id == alloc_req->client_id) {
 			client_node = memsh_child[i];
 			pr_info(
@@ -584,8 +586,8 @@ static int handle_alloc_generic_req(void *req_h, void *req, void *conn_h)
 			size = alloc_req->num_bytes + MEMSHARE_GUARD_BYTES;
 		else
 			size = alloc_req->num_bytes;
-		rc = memshare_alloc(client_node->dev, size,
-					&memblock[index]);
+		rc = memshare_alloc(client_node ? client_node->dev : memsh_drv->dev,
+					size, &memblock[index]);
 		if (rc) {
 			pr_err("memshare: %s,Unable to allocate memory for requested client\n",
 							__func__);
@@ -684,6 +686,8 @@ static int handle_free_generic_req(void *req_h, void *req, void *conn_h)
 	}
 
 	for (i = 0; i < MAX_CLIENTS; i++) {
+		if (!memsh_child[i])
+			continue;
 		if (memsh_child[i]->client_id == free_req->client_id) {
 			client_node = memsh_child[i];
 			break;
@@ -717,7 +721,7 @@ static int handle_free_generic_req(void *req_h, void *req, void *conn_h)
 			 */
 			size += MEMSHARE_GUARD_BYTES;
 		}
-		dma_free_attrs(client_node->dev, size,
+		dma_free_attrs(client_node ? client_node->dev : memsh_drv->dev, size,
 			memblock[index].virtual_addr,
 			memblock[index].phy_addr,
 			attrs);

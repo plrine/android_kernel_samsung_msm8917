@@ -51,6 +51,10 @@
 #include <linux/qpnp/qpnp-adc.h>
 
 #include <linux/msm-bus.h>
+#ifdef CONFIG_MUIC_NOTIFIER
+#include <linux/muic/muic.h>
+#include <linux/muic/muic_notifier.h>
+#endif
 
 #if IS_ENABLED(CONFIG_MACH_XIAOMI_MSM8937)
 #include <xiaomi-msm8937/mach.h>
@@ -3768,6 +3772,52 @@ static int msm_otg_id_notifier(struct notifier_block *nb, unsigned long event,
 
 	return NOTIFY_DONE;
 }
+
+#ifdef CONFIG_MUIC_NOTIFIER
+static struct notifier_block sec_otg_muic_nb;
+
+static int sec_otg_muic_notifier(struct notifier_block *nb,
+				 unsigned long action, void *data)
+{
+	muic_attached_dev_t attached_dev = *(muic_attached_dev_t *)data;
+	struct msm_otg *motg = the_msm_otg;
+
+	if (!motg)
+		return NOTIFY_DONE;
+
+	pr_info("%s: action=%lu attached_dev=%d\n", __func__, action, attached_dev);
+
+	switch (attached_dev) {
+	case ATTACHED_DEV_USB_MUIC:
+	case ATTACHED_DEV_CDP_MUIC:
+	case ATTACHED_DEV_UNOFFICIAL_ID_CDP_MUIC:
+	case ATTACHED_DEV_JIG_USB_OFF_MUIC:
+	case ATTACHED_DEV_JIG_USB_ON_MUIC:
+		if (action == MUIC_NOTIFY_CMD_ATTACH)
+			msm_otg_set_vbus_state(1);
+		else if (action == MUIC_NOTIFY_CMD_DETACH)
+			msm_otg_set_vbus_state(0);
+		break;
+	case ATTACHED_DEV_OTG_MUIC:
+		motg->id_state = (action == MUIC_NOTIFY_CMD_ATTACH) ?
+					USB_ID_GROUND : USB_ID_FLOAT;
+		queue_delayed_work(motg->otg_wq, &motg->id_status_work, 0);
+		break;
+	default:
+		break;
+	}
+
+	return NOTIFY_DONE;
+}
+
+static int __init sec_otg_muic_init(void)
+{
+	return muic_notifier_register(&sec_otg_muic_nb,
+				      sec_otg_muic_notifier,
+				      MUIC_NOTIFY_DEV_USB);
+}
+late_initcall(sec_otg_muic_init);
+#endif
 
 static int msm_otg_extcon_register(struct msm_otg *motg)
 {

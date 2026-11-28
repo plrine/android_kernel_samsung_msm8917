@@ -1877,4 +1877,8 @@ config SENSORS_ATK0110
 
 endif # ACPI
 
+config SEC_THERMISTOR
+	bool "Samsung Thermistor Driver"
+	default n
+
 endif # HWMON

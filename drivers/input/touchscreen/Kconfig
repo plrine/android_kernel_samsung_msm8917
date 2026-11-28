@@ -1452,4 +1452,10 @@ config TOUCHSCREEN_RAYDIUM_CHIPSET
 
 	  If unsure, say N.
 
+config INPUT_TOUCHSCREEN_TCLMV2
+	bool "Samsung Electronics TOUCH TCLM V2"
+	default n
+
+source "drivers/input/touchscreen/sec_incell_ts/Kconfig"
+
 endif

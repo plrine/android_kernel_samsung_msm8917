@@ -4,3 +4,27 @@ config SENSORS_SSC
 	  Add support for sensors SSC driver.
 	  This driver is used for exercising sensors use case,
 	  time syncing with ADSP clock.
+
+config SENSORS_CORE
+	bool "Samsung Sensors Core"
+	default n
+
+config SENSORS_LSM6DSL
+	tristate "ST LSM6DSL IMU"
+	depends on SENSORS_CORE
+
+config SENSORS_LSM6DSL_I2C
+	bool "ST LSM6DSL I2C"
+	depends on SENSORS_LSM6DSL && I2C
+
+config SENSORS_YAS539
+	tristate "Yamaha YAS539 Magnetometer"
+	depends on SENSORS_CORE && I2C
+
+config SENSORS_CM36686
+	tristate "Capella CM36686 Proximity/Light"
+	depends on SENSORS_CORE && I2C
+
+config SENSORS_STK3328
+	tristate "Sensortek STK3328 Proximity/Light"
+	depends on SENSORS_CORE && I2C

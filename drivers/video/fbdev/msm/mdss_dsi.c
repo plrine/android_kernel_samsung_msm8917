@@ -536,6 +536,10 @@ static int mdss_dsi_panel_power_ulp(struct mdss_panel_data *pdata,
 	return ret;
 }
 
+#ifdef CONFIG_BLIC_LM3632A
+extern int lm3632a_panel_power(struct mdss_dsi_ctrl_pdata *ctrl, int enable);
+#endif
+
 int mdss_dsi_panel_power_ctrl(struct mdss_panel_data *pdata,
 	int power_state)
 {
@@ -570,9 +574,15 @@ int mdss_dsi_panel_power_ctrl(struct mdss_panel_data *pdata,
 
 	switch (power_state) {
 	case MDSS_PANEL_POWER_OFF:
+#ifdef CONFIG_BLIC_LM3632A
+		lm3632a_panel_power(ctrl_pdata, 0);
+#endif
 		ret = mdss_dsi_panel_power_off(pdata);
 		break;
 	case MDSS_PANEL_POWER_ON:
+#ifdef CONFIG_BLIC_LM3632A
+		lm3632a_panel_power(ctrl_pdata, 1);
+#endif
 		if (mdss_dsi_is_panel_on_ulp(pdata)) {
 			ret = mdss_dsi_panel_power_ulp(pdata, false);
 			goto end;

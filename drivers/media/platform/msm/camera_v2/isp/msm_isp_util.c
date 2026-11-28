@@ -904,6 +904,31 @@ static long msm_isp_ioctl_unlocked(struct v4l2_subdev *sd,
 		MSM_ISP_DUAL_VFE_MUTEX_UNLOCK(vfe_dev);
 		mutex_unlock(&vfe_dev->core_mutex);
 		break;
+	case _IOWR('V', MSM_ISP_CFG_STREAM, uint8_t[48]): {
+		uint8_t *buf = (uint8_t *)arg;
+		struct msm_vfe_axi_stream_cfg_cmd cfg_cmd;
+		uint32_t val36, val40;
+
+		memset(&cfg_cmd, 0, sizeof(cfg_cmd));
+		cfg_cmd.num_streams = buf[0];
+		memcpy(cfg_cmd.stream_handle, buf + 4,
+			sizeof(cfg_cmd.stream_handle));
+		memcpy(&val36, buf + 36, sizeof(val36));
+		memcpy(&val40, buf + 40, sizeof(val40));
+		if (val36 == 0 && val40 > 0 && val40 <= STOP_IMMEDIATELY) {
+			cfg_cmd.cmd = val40;
+			cfg_cmd.sync_frame_id_src = buf[44];
+		} else {
+			cfg_cmd.cmd = val36;
+			cfg_cmd.sync_frame_id_src = buf[40];
+		}
+		mutex_lock(&vfe_dev->core_mutex);
+		MSM_ISP_DUAL_VFE_MUTEX_LOCK(vfe_dev);
+		rc = msm_isp_cfg_axi_stream(vfe_dev, &cfg_cmd);
+		MSM_ISP_DUAL_VFE_MUTEX_UNLOCK(vfe_dev);
+		mutex_unlock(&vfe_dev->core_mutex);
+		break;
+	}
 	case VIDIOC_MSM_ISP_AXI_HALT:
 		mutex_lock(&vfe_dev->core_mutex);
 		MSM_ISP_DUAL_VFE_MUTEX_LOCK(vfe_dev);

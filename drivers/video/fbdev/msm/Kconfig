@@ -143,4 +143,9 @@ config FB_MSM_MDSS_FRC_DEBUG
 	statistics and check whether its output pattern matches expected
 	cadence.
 
+config BLIC_LM3632A
+	bool "LM3632A panel power / backlight IC"
+	depends on I2C && FB_MSM_MDSS
+	default n
+
 endif
