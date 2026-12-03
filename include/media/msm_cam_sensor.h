@@ -38,7 +38,6 @@ struct msm_sensor_id_info_t32 {
 	unsigned short sensor_id_reg_addr;
 	unsigned short sensor_id;
 	unsigned short sensor_id_mask;
-	struct msm_camera_i2c_reg_setting32 setting;
 };
 
 struct msm_camera_sensor_slave_info32 {
@@ -102,7 +101,7 @@ struct msm_ir_cut_cfg_data_t32 {
 };
 
 struct msm_laser_led_cfg_data_t32 {
-	enum msm_laser_led_cfg_type_t cfg_type;
+	int32_t                       cfg_type;
 	compat_uptr_t                 setting;
 	compat_uptr_t                 debug_reg;
 	uint32_t                      debug_reg_size;
@@ -113,11 +112,14 @@ struct msm_laser_led_cfg_data_t32 {
 struct eeprom_read_t32 {
 	compat_uptr_t dbuffer;
 	uint32_t num_bytes;
+	uint32_t addr;
+	uint32_t comp_size;
 };
 
 struct eeprom_write_t32 {
 	compat_uptr_t dbuffer;
 	uint32_t num_bytes;
+	uint32_t addr;
 };
 
 struct msm_eeprom_info_t32 {
@@ -263,6 +265,7 @@ struct msm_flash_cfg_data_t32 {
 		compat_uptr_t flash_init_info;
 		compat_uptr_t settings;
 	} cfg;
+	int32_t flash_position;
 };
 
 #define VIDIOC_MSM_ACTUATOR_CFG32 \

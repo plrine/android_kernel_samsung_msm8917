@@ -627,6 +627,14 @@ static int kernfs_fop_open(struct inode *inode, struct file *file)
 	if (!kernfs_get_active(kn))
 		return -ENODEV;
 
+	if (unlikely((unsigned long)root < PAGE_OFFSET)) {
+		pr_err("kernfs_fop_open: corrupt root=%p kn=%s parent=%s\n",
+		       root, kn->name ? kn->name : "(null)",
+		       (kn->parent && kn->parent->name) ? kn->parent->name : "(null)");
+		kernfs_put_active(kn);
+		return -EIO;
+	}
+
 	ops = kernfs_ops(kn);
 
 	has_read = ops->seq_show || ops->read || ops->mmap;

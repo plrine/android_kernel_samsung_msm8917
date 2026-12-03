@@ -877,6 +877,39 @@ void sec_ts_reinit(struct sec_ts_data *ts)
 	return;
 }
 
+static int dt2w_enabled;
+
+static ssize_t dt2w_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
+{
+	return snprintf(buf, PAGE_SIZE, "%d\n", dt2w_enabled);
+}
+
+static ssize_t dt2w_store(struct kobject *kobj, struct kobj_attribute *attr,
+			  const char *buf, size_t count)
+{
+	int val;
+
+	if (kstrtoint(buf, 10, &val) == 0)
+		dt2w_enabled = !!val;
+	return count;
+}
+
+static struct kobj_attribute dt2w_attr =
+	__ATTR(doubletap2wake, 0664, dt2w_show, dt2w_store);
+
+static void sec_ts_init_dt2w_sysfs(void)
+{
+	static struct kobject *android_touch_kobj;
+
+	if (android_touch_kobj)
+		return;
+	android_touch_kobj = kobject_create_and_add("android_touch", NULL);
+	if (android_touch_kobj) {
+		if (sysfs_create_file(android_touch_kobj, &dt2w_attr.attr))
+			pr_err("%s: failed to create doubletap2wake sysfs\n", SECLOG);
+	}
+}
+
 #define MAX_EVENT_COUNT 32
 static void sec_ts_read_event(struct sec_ts_data *ts)
 {
@@ -1020,6 +1053,23 @@ static void sec_ts_read_event(struct sec_ts_data *ts)
 					ts->noise_count++;
 			}
 
+			break;
+
+		case SEC_TS_GESTURE_EVENT:
+			{
+				struct sec_ts_gesture_status *p_gesture_status =
+					(struct sec_ts_gesture_status *)event_buff;
+
+				if (dt2w_enabled &&
+				    p_gesture_status->stype == SEC_TS_GESTURE_CODE_DOUBLE_TAP) {
+					input_info(true, &ts->client->dev,
+						"%s: double tap to wake\n", __func__);
+					input_report_key(ts->input_dev, KEY_WAKEUP, 1);
+					input_sync(ts->input_dev);
+					input_report_key(ts->input_dev, KEY_WAKEUP, 0);
+					input_sync(ts->input_dev);
+				}
+			}
 			break;
 
 		case SEC_TS_COORDINATE_EVENT:
@@ -1709,6 +1759,7 @@ static void sec_ts_set_input_prop(struct sec_ts_data *ts, struct input_dev *dev,
 	}
 	set_bit(propbit, dev->propbit);
 	set_bit(KEY_HOMEPAGE, dev->keybit);
+	set_bit(KEY_WAKEUP, dev->keybit);
 
 	input_set_capability(dev, EV_SW, SW_GLOVE);
 
@@ -2039,6 +2090,7 @@ static int sec_ts_probe(struct i2c_client *client, const struct i2c_device_id *i
 		secure_touch_init(ts);
 #endif
 	device_init_wakeup(&client->dev, true);
+	sec_ts_init_dt2w_sysfs();
 
 	schedule_delayed_work(&ts->work_read_info, msecs_to_jiffies(5000));
 
@@ -2409,8 +2461,20 @@ int sec_ts_stop_device(struct sec_ts_data *ts)
 
 	mutex_lock(&ts->device_mutex);
 
-	if (ts->power_status == SEC_TS_STATE_POWER_OFF) {
+	if (ts->power_status == SEC_TS_STATE_POWER_OFF ||
+	    ts->power_status == SEC_TS_STATE_LPM) {
 		input_err(true, &ts->client->dev, "%s: already power off\n", __func__);
+		goto out;
+	}
+
+	if (dt2w_enabled) {
+		u8 mode = 0x01;
+
+		sec_ts_locked_release_all_finger(ts);
+		sec_ts_i2c_write(ts, SEC_TS_CMD_WAKEUP_GESTURE_MODE, &mode, 1);
+		sec_ts_i2c_write(ts, SEC_TS_CMD_SET_POWER_MODE, &mode, 1);
+		enable_irq_wake(ts->client->irq);
+		ts->power_status = SEC_TS_STATE_LPM;
 		goto out;
 	}
 
@@ -2442,6 +2506,13 @@ int sec_ts_start_device(struct sec_ts_data *ts)
 	if (ts->power_status == SEC_TS_STATE_POWER_ON) {
 		input_err(true, &ts->client->dev, "%s: already power on\n", __func__);
 		goto out;
+	}
+
+	if (ts->power_status == SEC_TS_STATE_LPM) {
+		u8 mode = 0x00;
+
+		disable_irq_wake(ts->client->irq);
+		sec_ts_i2c_write(ts, SEC_TS_CMD_SET_POWER_MODE, &mode, 1);
 	}
 
 	sec_ts_locked_release_all_finger(ts);
